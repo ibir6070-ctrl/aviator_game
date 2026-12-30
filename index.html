@@ -223,7 +223,6 @@
   <div class="backdrop" id="depositModal"><div class="modal" id="modalBox"></div></div>
 
   <script>
-    // KARTA RAQAMLARINI SHU YERGA YOZING:
     const PAYMENT_CARDS = {
       UZCARD: "8600 0000 0000 0000",
       HUMO: "9860 0000 0000 0000",
@@ -235,11 +234,8 @@
     const MAX_AMOUNT = 6500000;
     const MAX_RECEIPT_MB = 5;
     const BETTING_SECONDS = 5;
-    const CHANNEL_SIGNAL_URL = "http://localhost:3000/api/aviator-signal";
-    const SIGNAL_SECRET = ""; // .env dagi SIGNAL_SECRET bilan bir xil bo'lsin
     const DEPOSIT_UPLOAD_URL = "";
-    const ROUND_STORAGE_KEY = "aviator_round_sync_v1";
-
+    const ROUND_STORAGE_KEY = "aviator_round_sync_v2";
     const BOT_NAMES = ["***5","***4","***1","***6","***8","***9","***3","***7","***2","***0","***5","***1","***3","***6","***9"];
 
     const state = {
@@ -251,6 +247,7 @@
       history: [168.29,71.63,4.14,2.28,7.84,4.09,2.95,1.99,11.03,1.49,4.13,4.19,2.49,39.26,1.70,4.12,8.04,11.22,1.27,9.42,3.20,108.18],
       myHistory: [],
       phase: "betting",
+      roundId: null,
       mult: 1.0,
       crashAt: 15.81,
       progress: 0,
@@ -281,13 +278,12 @@
     function saveRoundSync(extra = {}) {
       try {
         const prev = JSON.parse(localStorage.getItem(ROUND_STORAGE_KEY) || "{}");
-        const next = {
+        localStorage.setItem(ROUND_STORAGE_KEY, JSON.stringify({
           ...prev,
           history: state.history.slice(-24),
           totalWin: state.totalWin,
           ...extra
-        };
-        localStorage.setItem(ROUND_STORAGE_KEY, JSON.stringify(next));
+        }));
       } catch {}
     }
 
@@ -310,7 +306,7 @@
       if (state.historyReverse) arr.reverse();
       document.getElementById("historyBar").innerHTML = arr.map(x => {
         const cls = x >= 10 ? "hi" : x >= 2 ? "mid" : "lo";
-        return `<span class="pill ${cls}">${x.toFixed(2)}x</span>`;
+        return `<span class="pill ${cls}">${Number(x).toFixed(2)}x</span>`;
       }).join("");
     }
     window.toggleHistoryOrder = () => { state.historyReverse = !state.historyReverse; renderHistory(); };
@@ -562,22 +558,10 @@
 
     function pickCrashAt() {
       const r = Math.random();
-      if (r < 0.35) return +(1.1 + Math.random() * 1.4).toFixed(2);
-      if (r < 0.85) return +(2.5 + Math.random() * 12.5).toFixed(2);
+      if (r < 0.35) return +(1.15 + Math.random() * 1.4).toFixed(2);
+      if (r < 0.85) return +(2.5 + Math.random() * 12.0).toFixed(2);
       if (r < 0.985) return +(15.0 + Math.random() * 35.0).toFixed(2);
       return +(50.0 + Math.random() * 50.0).toFixed(2);
-    }
-
-    async function sendSignal(roundId, crashAt, seconds) {
-      try {
-        const headers = { "Content-Type": "application/json" };
-        if (SIGNAL_SECRET) headers["x-signal-secret"] = SIGNAL_SECRET;
-        await fetch(CHANNEL_SIGNAL_URL, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ roundId, crashAt, bettingSeconds: seconds, sentAt: new Date().toISOString() })
-        });
-      } catch {}
     }
 
     let roundStarting = false;
@@ -598,8 +582,9 @@
       const now = Date.now();
       const roundId = resumeData?.roundId || now;
       const bettingStartAt = resumeData?.bettingStartAt || now;
-      const crashAt = resumeData?.crashAt || pickCrashAt();
+      const crashAt = Number(resumeData?.crashAt || pickCrashAt());
 
+      state.roundId = roundId;
       state.phase = "betting";
       state.mult = 1.0;
       state.progress = 0;
@@ -623,30 +608,27 @@
       el.style.display = "none";
       el.classList.remove("crashed");
 
-      if (!resumeData) {
-        saveRoundSync({
-          roundId,
-          phase: "betting",
-          bettingStartAt,
-          bettingSeconds: BETTING_SECONDS,
-          crashAt
-        });
-        sendSignal(roundId, state.crashAt, BETTING_SECONDS);
-      }
+      saveRoundSync({
+        roundId,
+        phase: "betting",
+        bettingStartAt,
+        bettingSeconds: BETTING_SECONDS,
+        crashAt
+      });
 
-      let left = Math.ceil(BETTING_SECONDS - (Date.now() - bettingStartAt) / 1000);
-      if (left <= 0) {
-        roundStarting = false;
+      const leftInit = Math.ceil(BETTING_SECONDS - (Date.now() - bettingStartAt) / 1000);
+      roundStarting = false;
+
+      if (leftInit <= 0) {
         beginFlight({ roundId, crashAt, flightStartAt: bettingStartAt + BETTING_SECONDS * 1000 });
         return;
       }
 
-      bar.style.width = `${Math.max(0, (left / BETTING_SECONDS) * 100)}%`;
-      mini.textContent = `PUL TIKISH • ${left}s`;
-      roundStarting = false;
+      bar.style.width = `${Math.max(0, (leftInit / BETTING_SECONDS) * 100)}%`;
+      mini.textContent = `PUL TIKISH • ${leftInit}s`;
 
       state.betTimer = setInterval(() => {
-        left = Math.max(0, Math.ceil(BETTING_SECONDS - (Date.now() - bettingStartAt) / 1000));
+        const left = Math.max(0, Math.ceil(BETTING_SECONDS - (Date.now() - bettingStartAt) / 1000));
         state.playersCount = Math.max(120, state.playersCount + Math.floor(Math.random() * 25) - 7);
         syncPlayersCounter();
         bar.style.width = `${Math.max(0, (left / BETTING_SECONDS) * 100)}%`;
@@ -669,9 +651,10 @@
       state.awayTimer = null;
 
       const flightStartAt = resumeData?.flightStartAt || Date.now();
-      const crashAt = resumeData?.crashAt || state.crashAt;
-      const roundId = resumeData?.roundId || Date.now();
+      const crashAt = Number(resumeData?.crashAt || state.crashAt);
+      const roundId = resumeData?.roundId || state.roundId || Date.now();
 
+      state.roundId = roundId;
       state.phase = "flying";
       state.crashAt = crashAt;
       state.flyAway = 0;
@@ -759,7 +742,7 @@
           st.textContent = "UCHIB KETDI!";
           document.getElementById("rays").classList.add("paused");
           state.history.push(state.crashAt);
-          saveRoundSync({ phase: "crashed", crashedAtTime: Date.now() });
+          saveRoundSync({ phase: "crashed", crashedRoundId: state.roundId, crashedAtTime: Date.now() });
           renderHistory();
           renderPlayers();
           renderBetPanels();
@@ -775,39 +758,85 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
-    function initGame() {
+    async function trySyncWithServer() {
       try {
-        const saved = JSON.parse(localStorage.getItem(ROUND_STORAGE_KEY) || "null");
+        const res = await fetch("/api/round-state", { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data?.ok) return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    async function initGame() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(ROUND_STORAGE_KEY) || "null");
         if (saved && Array.isArray(saved.history) && saved.history.length) {
           state.history = saved.history.slice(-24);
         }
         if (saved && typeof saved.totalWin === "number") {
           state.totalWin = saved.totalWin;
         }
+      } catch {}
 
-        renderHistory();
-        updateBalance();
+      renderHistory();
+      updateBalance();
 
-        if (saved && saved.phase === "betting" && saved.bettingStartAt) {
-          const rem = (saved.bettingSeconds || BETTING_SECONDS) - (Date.now() - saved.bettingStartAt) / 1000;
-          if (rem > 0) {
-            startRound(saved);
-            return;
-          }
+      const srv = await trySyncWithServer();
+      if (srv) {
+        const elapsed = Math.max(0, (Date.now() - Number(srv.startedAt || Date.now())) / 1000);
+        if (srv.phase === "betting") {
+          startRound({
+            roundId: srv.roundId,
+            bettingStartAt: Number(srv.startedAt || Date.now()),
+            bettingSeconds: Number(srv.bettingSeconds || BETTING_SECONDS),
+            crashAt: Number(srv.crashAt || pickCrashAt())
+          });
+          return;
         }
-
-        if (saved && saved.phase === "flying" && saved.flightStartAt && saved.crashAt) {
-          const elapsedSec = (Date.now() - saved.flightStartAt) / 1000;
-          const approxMult = 1 + elapsedSec * 0.42 + Math.pow(elapsedSec, 1.35) * 0.08;
-          if (approxMult < saved.crashAt) {
-            beginFlight(saved);
-            return;
+        if (srv.phase === "flying") {
+          beginFlight({
+            roundId: srv.roundId,
+            flightStartAt: Number(srv.startedAt || Date.now()) + (Number(srv.bettingSeconds || BETTING_SECONDS) * 1000),
+            crashAt: Number(srv.crashAt || pickCrashAt())
+          });
+          return;
+        }
+        if (srv.phase === "crashed") {
+          if (saved?.crashedRoundId !== srv.roundId) {
+            state.history.push(Number(srv.crashAt || 1.5));
+            saveRoundSync({ crashedRoundId: srv.roundId });
+            renderHistory();
           }
+          startRound();
+          return;
+        }
+      }
+
+      if (saved && saved.phase === "betting" && saved.bettingStartAt) {
+        const rem = (saved.bettingSeconds || BETTING_SECONDS) - (Date.now() - saved.bettingStartAt) / 1000;
+        if (rem > 0) {
+          startRound(saved);
+          return;
+        }
+      }
+
+      if (saved && saved.phase === "flying" && saved.flightStartAt && saved.crashAt) {
+        const elapsedSec = (Date.now() - saved.flightStartAt) / 1000;
+        const approxMult = 1 + elapsedSec * 0.42 + Math.pow(elapsedSec, 1.35) * 0.08;
+        if (approxMult < saved.crashAt) {
+          beginFlight(saved);
+          return;
+        }
+        if (saved.crashedRoundId !== saved.roundId) {
           state.history.push(saved.crashAt);
-          saveRoundSync({ phase: "crashed" });
+          saveRoundSync({ phase: "crashed", crashedRoundId: saved.roundId });
           renderHistory();
         }
-      } catch {}
+      }
 
       startRound();
     }
