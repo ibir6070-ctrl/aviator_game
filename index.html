@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aviator — 1win</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #101726;
+      --border: #1e2c47;
+      --text: #eef3fb;
+      --muted: #7f92b2;
+      --red: #e50539;
+      --blue: #34b4ff;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; height: 52px; padding: 0 14px; background: linear-gradient(90deg, #0b1222 0%, #111c34 55%, #0b1222 100%); border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .w-logo { font-weight: 900; font-style: italic; font-size: 21px; letter-spacing: -0.6px; color: #fff; }
+    .w-logo em { font-style: italic; color: #38bdf8; }
+    .game-tag { font-size: 11px; font-weight: 800; color: #ff6b86; background: rgba(229,5,57,0.16); border: 1px solid rgba(229,5,57,0.4); padding: 2px 9px; border-radius: 999px; }
+    .hdr-right { display: flex; align-items: center; gap: 10px; }
+    .bal-box { font-size: 13px; font-weight: 800; color: #4ade80; background: #0a1626; border: 1px solid #1d3557; padding: 5px 12px; border-radius: 10px; }
+    button { cursor: pointer; border: none; font-family: inherit; font-weight: 700; color: #fff; }
+    .btn-dep { background: linear-gradient(180deg, #2d8cff 0%, #1256d8 100%); padding: 8px 16px; border-radius: 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(18,86,216,0.4); }
+
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 8px; padding: 8px; height: calc(100vh - 52px); min-height: 620px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; height: auto; } }
+
+    .sidebar { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+    .sb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #090e19; margin: 10px 10px 6px; padding: 3px; border-radius: 11px; border: 1px solid #182338; }
+    .sb-tab { text-align: center; font-size: 11px; padding: 6px 4px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+    .sb-tab.active { background: #1d2d4a; color: #fff; font-weight: 800; }
+    .sb-stats { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px 9px; border-bottom: 1px solid var(--border); }
+    .sb-count { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .sb-count strong { color: #fff; font-size: 14px; }
+    .sb-total { text-align: right; }
+    .sb-total strong { display: block; font-size: 13px; color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .sb-total span { font-size: 10px; color: var(--muted); }
+    .sb-head { display: grid; grid-template-columns: 1.05fr 1fr 0.72fr 1.12fr; padding: 6px 12px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .sb-list { flex: 1; overflow-y: auto; padding: 0 6px 8px; }
+    .sb-row { display: grid; grid-template-columns: 1.05fr 1fr 0.72fr 1.12fr; align-items: center; padding: 6px 8px; margin-bottom: 3px; border-radius: 9px; background: #0b111e; border: 1px solid rgba(255,255,255,0.03); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .sb-row.won { background: rgba(40, 169, 9, 0.16); border-color: rgba(74, 222, 128, 0.45); }
+    .sb-user { display: flex; align-items: center; gap: 6px; color: #cfe0ff; }
+    .av { width: 20px; height: 20px; border-radius: 50%; background: #19263e; color: #7dd3fc; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; }
+    .x-badge { font-weight: 800; font-size: 10px; padding: 2px 6px; border-radius: 999px; width: fit-content; }
+    .x-lo { color: var(--blue); background: rgba(52,180,255,0.14); }
+    .x-mid { color: #c084fc; background: rgba(145,62,248,0.18); }
+    .x-hi { color: #f472b6; background: rgba(233,30,140,0.2); }
+
+    .main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .history-wrap { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; }
+    .history-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+    .history-bar::-webkit-scrollbar { display: none; }
+    .pill { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #0a101c; border: 1px solid transparent; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pill.lo { color: var(--blue); border-color: rgba(52,180,255,0.3); }
+    .pill.mid { color: #c084fc; border-color: rgba(145,62,248,0.34); }
+    .pill.hi { color: #f472b6; border-color: rgba(233,30,140,0.42); }
+    .hist-toggle { background: #162238; border: 1px solid #293e63; color: #cbd5e1; font-size: 11px; padding: 4px 9px; border-radius: 8px; flex-shrink: 0; }
+
+    .stage { position: relative; flex: 1; min-height: 340px; border-radius: 18px; border: 1px solid var(--border); overflow: hidden; background: radial-gradient(circle at 8% 92%, rgba(229,5,57,0.18) 0%, #060a13 60%); }
+    .rays { position: absolute; left: -65%; bottom: -65%; width: 230%; height: 230%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.032) 0deg 5deg, transparent 5deg 13deg); animation: spin 44s linear infinite; pointer-events: none; }
+    .rays.paused { animation-play-state: paused; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    canvas#sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+
+    .hud { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+    .status-lbl { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #e2e8f0; text-transform: uppercase; margin-bottom: 4px; background: rgba(7,11,20,0.55); padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); }
+    .multiplier { font-size: 78px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 10px 34px rgba(0,0,0,0.92); }
+    .multiplier.crashed { color: var(--red); }
+
+    .wait-splash { display: none; flex-direction: column; align-items: center; gap: 10px; }
+    .wait-splash.active { display: flex; }
+    .ufc-aviator { display: flex; align-items: center; gap: 18px; }
+    .ufc-word { font-size: 54px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: var(--red); line-height: 1; text-shadow: 0 4px 26px rgba(229,5,57,0.4); }
+    .ufc-divider { width: 2px; height: 70px; background: rgba(255,255,255,0.45); }
+    .avi-brand { display: flex; flex-direction: column; align-items: center; }
+    .avi-word { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 900; font-size: 32px; color: var(--red); line-height: 1; margin-top: -4px; }
+    .partners-txt { font-size: 15px; font-weight: 900; letter-spacing: 3.5px; color: #f8fafc; text-transform: uppercase; }
+    .wait-bar-wrap { width: 270px; height: 6px; background: #1c2940; border-radius: 999px; overflow: hidden; }
+    .wait-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #e50539, #ff5b79); transition: width 0.2s linear; }
+    .wait-sec-mini { font-size: 12px; font-weight: 800; color: #cbd5e1; letter-spacing: 1px; }
+    .spribe-badge { margin-top: 4px; border: 1.5px solid #4d7c0f; background: rgba(26, 46, 5, 0.82); border-radius: 10px; padding: 8px 16px; text-align: center; min-width: 154px; }
+    .spribe-top { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; color: #d9f99d; }
+    .spribe-pill { margin-top: 5px; background: #15803d; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .spribe-sub { font-size: 9.5px; color: #a3e635; margin-top: 4px; }
+
+    .players-badge { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: rgba(10,16,28,0.9); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 800; }
+
+    .bets-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 720px) { .bets-row { grid-template-columns: 1fr; } }
+    .bet-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; }
+    .bet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .mode-wrap { display: inline-flex; background: #090e19; border-radius: 999px; padding: 2px; border: 1px solid #1c2a44; }
+    .mode-pill { background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 14px; font-size: 11px; }
+    .mode-pill.active { background: #203252; color: #fff; }
+    .auto-x-box { display: inline-flex; align-items: center; gap: 5px; background: #090e19; border: 1px solid #1c2a44; border-radius: 999px; padding: 2px 9px; font-size: 11px; color: var(--muted); }
+    .auto-x-box input { width: 46px; background: transparent; border: none; outline: none; color: #fff; font-weight: 800; font-size: 11px; text-align: center; }
+    .bet-grid { display: grid; grid-template-columns: 1fr 1.32fr; gap: 10px; align-items: center; }
+    .stepper { display: flex; align-items: center; justify-content: space-between; background: #080d17; border: 1px solid #1c2a44; border-radius: 999px; padding: 4px 6px; }
+    .step-btn { width: 24px; height: 24px; border-radius: 50%; background: #1e2e4c; color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+    .step-val { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 6px; }
+    .preset { background: #0a101d; border: 1px solid #1a2740; color: var(--muted); padding: 4px; border-radius: 999px; font-size: 10.5px; text-align: center; cursor: pointer; }
+    .preset:hover { color: #fff; border-color: #3b82f6; }
+    .bet-btn { height: 78px; border-radius: 16px; font-size: 16px; line-height: 1.25; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28); }
+    .btn-bet { background: linear-gradient(180deg, #32c312 0%, #208c06 100%); border: 1px solid #4ade80; }
+    .btn-wait { background: linear-gradient(180deg, #f41447 0%, #be032e 100%); border: 1px solid #fb7185; }
+    .btn-cash { background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%); border: 1px solid #fcd34d; }
+
+    #toastMsg { position: fixed; top: 60px; right: 16px; z-index: 99; background: #101726; color: #fff; border: 1px solid var(--red); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.55); display: none; }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; background: #fff; color: #1e293b; border-radius: 22px; padding: 22px; position: relative; }
+    .modal h2 { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .close-x { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 2px solid #1e293b; color: #1e293b; font-size: 18px; }
+    .lbl { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .wallet-box { border: 1.5px solid #94a3b8; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .methods-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .method-tile { border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #1e293b; font-size: 12px; }
+    .method-tile:hover { border-color: #22c55e; }
+    .badge-uz { background: #1d4ed8; color: #fff; font-weight: 900; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
+    .badge-hu { color: #eab308; font-weight: 900; font-size: 17px; }
+    .badge-pm { color: #0f172a; font-weight: 900; font-size: 17px; }
+    .badge-pm span { background: #06b6d4; color: #fff; padding: 0 5px; border-radius: 5px; }
+    .badge-cl { color: #0284c7; font-weight: 900; font-size: 16px; }
+    .card-switch { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .switch-btn { background: transparent; color: #1e3a8a; font-size: 13px; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 11.5px; color: #475569; margin-bottom: 5px; }
+    .amt-box { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .amt-box input { width: 100%; border: none; outline: none; font-size: 19px; font-weight: 700; color: #1e293b; }
+    .preset-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .chip { background: #e5e7eb; color: #334155; font-size: 11px; padding: 8px 4px; border-radius: 8px; }
+    .banner-ok { background: #2bd46e; color: #fff; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; }
+    .info-card { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .info-val-row { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; margin-top: 3px; }
+    .copy-ico { background: transparent; color: #334155; font-size: 17px; }
+    .receipt-box { border: 1.5px dashed #94a3b8; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: #f8fafc; }
+    .receipt-top { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .receipt-preview { margin-top: 8px; max-width: 100%; max-height: 130px; border-radius: 8px; display: block; border: 1px solid #cbd5e1; }
+    .wait-row { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .spinner { width: 30px; height: 30px; border: 4px solid #e2e8f0; border-top-color: #334155; border-radius: 50%; animation: spin 1s linear infinite; }
+    .btn-big-green { width: 100%; background: #2bd46e; color: #fff; font-size: 15px; padding: 13px; border-radius: 12px; }
+    .err-txt { color: #dc2626; font-size: 12px; font-weight: 700; margin-top: 8px; }
+    .ok-txt { color: #15803d; font-size: 12px; font-weight: 700; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="toastMsg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="w-logo">1<em>WIN</em></span>
+      <span class="game-tag">AVIATOR</span>
+    </div>
+    <div class="hdr-right">
+      <span class="bal-box" id="balanceText">0.00 UZS</span>
+      <button class="btn-dep" id="openDepositBtn">Pul kirgizish</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-tabs">
+        <div class="sb-tab active" data-tab="all" onclick="switchTab('all')">Hamma tikishlar</div>
+        <div class="sb-tab" data-tab="mine" onclick="switchTab('mine')">Mening</div>
+        <div class="sb-tab" data-tab="top" onclick="switchTab('top')">Top</div>
+      </div>
+      <div class="sb-stats">
+        <div class="sb-count"><span>👥</span><strong id="liveCount">1795</strong><span>Pul tikishlar</span></div>
+        <div class="sb-total"><strong id="totalWin">400,744,406.47</strong><span>Jami yutuq UZS</span></div>
+      </div>
+      <div class="sb-head"><span>O'yinchi</span><span>Tikish</span><span>X</span><span style="text-align:right">Yutuq UZS</span></div>
+      <div class="sb-list" id="playersBody"></div>
+    </aside>
+
+    <main class="main">
+      <div class="history-wrap">
+        <div class="history-bar" id="historyBar"></div>
+        <button class="hist-toggle" id="histOrderBtn" onclick="toggleHistoryOrder()">⟲</button>
+      </div>
+
+      <div class="stage">
+        <div class="rays" id="rays"></div>
+        <canvas id="sky"></canvas>
+        <div class="hud">
+          <div class="wait-splash active" id="waitSplash">
+            <div class="ufc-aviator">
+              <div class="ufc-word">UFC</div>
+              <div class="ufc-divider"></div>
+              <div class="avi-brand">
+                <svg width="96" height="34" viewBox="0 0 120 42" fill="none">
+                  <path d="M8 29 L38 22 L62 7 L73 7 L61 21 L98 18 L108 11 L114 11 L107 23 L115 28 L101 29 L62 29 L30 35 Z" fill="#e50539"/>
+                  <text x="48" y="25" fill="#0e0e0e" font-size="11" font-weight="900">X</text>
+                </svg>
+                <div class="avi-word">Aviator</div>
+              </div>
+            </div>
+            <div class="partners-txt">OFFICIAL PARTNERS</div>
+            <div class="wait-bar-wrap"><div class="wait-bar" id="waitBar"></div></div>
+            <div class="wait-sec-mini" id="waitSecMini">PUL TIKISH • 5s</div>
+            <div class="spribe-badge">
+              <div class="spribe-top">SPRIBE</div>
+              <div class="spribe-pill">Official Game <span>✓</span></div>
+              <div class="spribe-sub">Since 2018</div>
+            </div>
+          </div>
+
+          <div class="status-lbl" id="stageStatus" style="display:none">PARVOZ</div>
+          <div class="multiplier" id="multiplier" style="display:none">1.00x</div>
+        </div>
+        <div class="players-badge" id="stagePlayersBadge">👥 1795</div>
+      </div>
+
+      <div class="bets-row" id="betPanels"></div>
+    </main>
+  </div>
+
+  <div class="backdrop" id="depositModal"><div class="modal" id="modalBox"></div></div>
+
+  <script>
+    // KARTA RAQAMLARINI SHU YERGA YOZING:
+    const PAYMENT_CARDS = {
+      UZCARD: "8600 0000 0000 0000",
+      HUMO: "9860 0000 0000 0000",
+      PayMe: "8600 0000 0000 0000",
+      CLICK: "9860 0000 0000 0000"
+    };
+
+    const MIN_AMOUNT = 50000;
+    const MAX_AMOUNT = 6500000;
+    const MAX_RECEIPT_MB = 5;
+    const BETTING_SECONDS = 5;
+    const CHANNEL_SIGNAL_URL = "http://localhost:3000/api/aviator-signal";
+    const SIGNAL_SECRET = ""; // .env dagi SIGNAL_SECRET bilan bir xil bo'lsin
+    const DEPOSIT_UPLOAD_URL = "";
+    const ROUND_STORAGE_KEY = "aviator_round_sync_v1";
+
+    const BOT_NAMES = ["***5","***4","***1","***6","***8","***9","***3","***7","***2","***0","***5","***1","***3","***6","***9"];
+
+    const state = {
+      activeTab: "all",
+      historyReverse: true,
+      balance: 0,
+      totalWin: 400744406.47,
+      playersCount: 1795,
+      history: [168.29,71.63,4.14,2.28,7.84,4.09,2.95,1.99,11.03,1.49,4.13,4.19,2.49,39.26,1.70,4.12,8.04,11.22,1.27,9.42,3.20,108.18],
+      myHistory: [],
+      phase: "betting",
+      mult: 1.0,
+      crashAt: 15.81,
+      progress: 0,
+      flyAway: 0,
+      betTimer: null,
+      awayTimer: null,
+      rafId: null,
+      bots: [],
+      userBets: [
+        { active: false, amount: 50000, mode: "bet", autoCashout: 2.0, cashed: false, cashMult: 0 },
+        { active: false, amount: 50000, mode: "bet", autoCashout: 2.5, cashed: false, cashMult: 0 }
+      ],
+      step: "methods",
+      method: "HUMO",
+      amount: 50000,
+      secLeft: 14 * 60 + 58,
+      secTimer: null,
+      receiptFile: null,
+      receiptName: "",
+      receiptPreviewUrl: "",
+      msg: "",
+      msgType: ""
+    };
+
+    const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtSpace = (n) => Number(n).toLocaleString("ru-RU");
+
+    function saveRoundSync(extra = {}) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(ROUND_STORAGE_KEY) || "{}");
+        const next = {
+          ...prev,
+          history: state.history.slice(-24),
+          totalWin: state.totalWin,
+          ...extra
+        };
+        localStorage.setItem(ROUND_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = "none"; }, 2000);
+    }
+
+    function syncPlayersCounter() {
+      document.getElementById("liveCount").textContent = String(state.playersCount);
+      document.getElementById("stagePlayersBadge").textContent = `👥 ${state.playersCount}`;
+    }
+
+    function renderHistory() {
+      const arr = state.history.slice(-24);
+      if (state.historyReverse) arr.reverse();
+      document.getElementById("historyBar").innerHTML = arr.map(x => {
+        const cls = x >= 10 ? "hi" : x >= 2 ? "mid" : "lo";
+        return `<span class="pill ${cls}">${x.toFixed(2)}x</span>`;
+      }).join("");
+    }
+    window.toggleHistoryOrder = () => { state.historyReverse = !state.historyReverse; renderHistory(); };
+
+    function spawnBots() {
+      state.playersCount = 1520 + Math.floor(Math.random() * 480);
+      state.bots = BOT_NAMES.map((name, i) => ({
+        name,
+        bet: (60 + Math.floor(Math.random() * 340)) * 10000 + i * 1100,
+        target: +(1.15 + Math.random() * 5.2).toFixed(2),
+        cashed: false,
+        win: 0
+      }));
+      syncPlayersCounter();
+    }
+
+    window.switchTab = (tab) => {
+      state.activeTab = tab;
+      document.querySelectorAll(".sb-tab").forEach(el => el.classList.toggle("active", el.dataset.tab === tab));
+      renderPlayers();
+    };
+
+    function renderPlayers() {
+      const rows = [];
+      if (state.activeTab === "mine") {
+        state.userBets.forEach((b, i) => {
+          if (b.active) {
+            const xCls = b.cashMult >= 10 ? "x-hi" : b.cashMult >= 2 ? "x-mid" : "x-lo";
+            rows.push(`<div class="sb-row ${b.cashed ? "won" : ""}">
+              <div class="sb-user"><span class="av">S${i+1}</span>SIZ</div>
+              <div>${fmt(b.amount)}</div>
+              <div>${b.cashed ? `<span class="x-badge ${xCls}">${b.cashMult.toFixed(2)}x</span>` : ""}</div>
+              <div style="text-align:right;font-weight:700">${b.cashed ? fmt(b.amount * b.cashMult) : ""}</div>
+            </div>`);
+          }
+        });
+        state.myHistory.slice(-15).reverse().forEach((h) => {
+          const xCls = h.mult >= 10 ? "x-hi" : h.mult >= 2 ? "x-mid" : "x-lo";
+          rows.push(`<div class="sb-row ${h.win > 0 ? "won" : ""}">
+            <div class="sb-user"><span class="av">S</span>SIZ</div>
+            <div>${fmt(h.bet)}</div>
+            <div>${h.mult ? `<span class="x-badge ${xCls}">${h.mult.toFixed(2)}x</span>` : ""}</div>
+            <div style="text-align:right;font-weight:700">${h.win > 0 ? fmt(h.win) : "0.00"}</div>
+          </div>`);
+        });
+      } else {
+        state.userBets.forEach((b, i) => {
+          if (b.active) {
+            const xCls = b.cashMult >= 10 ? "x-hi" : b.cashMult >= 2 ? "x-mid" : "x-lo";
+            rows.push(`<div class="sb-row ${b.cashed ? "won" : ""}">
+              <div class="sb-user"><span class="av">S${i+1}</span>SIZ</div>
+              <div>${fmt(b.amount)}</div>
+              <div>${b.cashed ? `<span class="x-badge ${xCls}">${b.cashMult.toFixed(2)}x</span>` : ""}</div>
+              <div style="text-align:right;font-weight:700">${b.cashed ? fmt(b.amount * b.cashMult) : ""}</div>
+            </div>`);
+          }
+        });
+        const list = state.activeTab === "top"
+          ? [...state.bots].sort((a, b) => (b.win || b.bet * b.target) - (a.win || a.bet * a.target))
+          : state.bots;
+        list.forEach((b) => {
+          const xCls = b.target >= 10 ? "x-hi" : b.target >= 2 ? "x-mid" : "x-lo";
+          rows.push(`<div class="sb-row ${b.cashed ? "won" : ""}">
+            <div class="sb-user"><span class="av">${b.name.slice(-1)}</span>${b.name}</div>
+            <div>${fmt(b.bet)}</div>
+            <div>${b.cashed ? `<span class="x-badge ${xCls}">${b.target.toFixed(2)}x</span>` : ""}</div>
+            <div style="text-align:right;font-weight:700">${b.cashed ? fmt(b.win) : ""}</div>
+          </div>`);
+        });
+      }
+      document.getElementById("playersBody").innerHTML = rows.join("");
+      document.getElementById("totalWin").textContent = fmt(state.totalWin);
+    }
+
+    function renderBetPanels() {
+      document.getElementById("betPanels").innerHTML = [0, 1].map(i => {
+        const b = state.userBets[i];
+        const canCash = state.phase === "flying" && b.active && !b.cashed;
+        const btnCls = canCash ? "bet-btn btn-cash" : (b.active ? "bet-btn btn-wait" : "bet-btn btn-bet");
+        const label = canCash
+          ? `OLISH<br><span style="font-size:14px">${fmt(b.amount * state.mult)} UZS</span>`
+          : (b.active ? `KUTILMOQDA<br><span style="font-size:13px">${fmt(b.amount)} UZS</span>` : `Pul tikish<br><span style="font-size:14px">${fmt(b.amount)} UZS</span>`);
+        return `
+          <div class="bet-box">
+            <div class="bet-top">
+              <div class="mode-wrap">
+                <button class="mode-pill ${b.mode === "bet" ? "active" : ""}" onclick="setMode(${i},'bet')">Pul tikish</button>
+                <button class="mode-pill ${b.mode === "auto" ? "active" : ""}" onclick="setMode(${i},'auto')">Avto</button>
+              </div>
+              <div class="auto-x-box">
+                <span>X</span>
+                <input type="number" step="0.1" min="1.1" value="${b.autoCashout}" onchange="setAutoX(${i},this.value)" />
+              </div>
+            </div>
+            <div class="bet-grid">
+              <div>
+                <div class="stepper">
+                  <button class="step-btn" onclick="adjBet(${i},-5000)">-</button>
+                  <span class="step-val">${fmt(b.amount)}</span>
+                  <button class="step-btn" onclick="adjBet(${i},5000)">+</button>
+                </div>
+                <div class="presets">
+                  <div class="preset" onclick="setBet(${i},50000)">50,000</div>
+                  <div class="preset" onclick="setBet(${i},100000)">100,000</div>
+                  <div class="preset" onclick="setBet(${i},200000)">200,000</div>
+                  <div class="preset" onclick="setBet(${i},500000)">500,000</div>
+                </div>
+              </div>
+              <button class="${btnCls}" onclick="onBetClick(${i})">${label}</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    window.setMode = (i, m) => { state.userBets[i].mode = m; renderBetPanels(); };
+    window.setAutoX = (i, v) => { state.userBets[i].autoCashout = Math.max(1.1, Number(v) || 2.0); };
+    window.adjBet = (i, d) => { if (!state.userBets[i].active) setBet(i, Math.max(1000, state.userBets[i].amount + d)); };
+    window.setBet = (i, v) => { if (!state.userBets[i].active) { state.userBets[i].amount = v; renderBetPanels(); } };
+
+    function cashoutUserBet(i, multVal) {
+      const b = state.userBets[i];
+      if (!b.active || b.cashed) return;
+      b.cashed = true;
+      b.cashMult = multVal;
+      const win = b.amount * b.cashMult;
+      state.balance += win;
+      state.totalWin += win;
+      state.myHistory.push({ bet: b.amount, mult: b.cashMult, win });
+      updateBalance();
+      renderPlayers();
+      renderBetPanels();
+    }
+
+    window.onBetClick = (i) => {
+      const b = state.userBets[i];
+      if (state.phase === "flying" && b.active && !b.cashed) { cashoutUserBet(i, state.mult); return; }
+      if (state.phase !== "betting") { showToast("Pul tikish faqat 5 soniyalik kutish vaqtida!"); return; }
+      if (b.active) return;
+      if (state.balance < b.amount) { showToast("Balans yetarli emas"); return; }
+      state.balance -= b.amount;
+      b.active = true;
+      b.cashed = false;
+      updateBalance();
+      renderPlayers();
+      renderBetPanels();
+    };
+
+    function updateBalance() { document.getElementById("balanceText").textContent = `${fmt(state.balance)} UZS`; }
+
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+
+    function drawBiplane(x, y, angle, propPhase) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const trail = ctx.createLinearGradient(-15, 0, -140, 26);
+      trail.addColorStop(0, "rgba(229,5,57,0.88)");
+      trail.addColorStop(1, "rgba(229,5,57,0)");
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 2);
+      ctx.quadraticCurveTo(-75, 10, -140, 26);
+      ctx.stroke();
+
+      ctx.fillStyle = "#9f0428";
+      ctx.beginPath();
+      ctx.moveTo(-14, 5); ctx.lineTo(-26, 19); ctx.lineTo(-8, 19); ctx.lineTo(4, 6);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#e50539";
+      ctx.beginPath();
+      ctx.moveTo(42, 0);
+      ctx.quadraticCurveTo(22, -13, -24, -10);
+      ctx.lineTo(-42, -22);
+      ctx.lineTo(-34, -2);
+      ctx.lineTo(-44, 12);
+      ctx.lineTo(-20, 11);
+      ctx.quadraticCurveTo(18, 13, 42, 0);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#be0430";
+      ctx.beginPath();
+      ctx.moveTo(14, -7); ctx.lineTo(-10, -31); ctx.lineTo(-30, -31); ctx.lineTo(-16, -7);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#080d17";
+      ctx.fillRect(14, -13, 17, 17);
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(17, -10); ctx.lineTo(28, 1);
+      ctx.moveTo(28, -10); ctx.lineTo(17, 1);
+      ctx.stroke();
+
+      const bh = 16 * Math.abs(Math.cos(propPhase)) + 4;
+      ctx.strokeStyle = "#fecdd3";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(44, -bh); ctx.lineTo(44, bh);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderCanvas(now = 0) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx.clearRect(0, 0, w, h);
+      if (state.phase === "betting") return;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = 60; gx < w; gx += 75) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (let gy = 50; gy < h; gy += 65) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+      const p = Math.min(1, Math.max(0, state.progress));
+      const startX = 24, startY = h - 24;
+      const baseX = startX + (w - 135) * p;
+      const baseY = startY - (h - 130) * Math.pow(p, 0.72);
+
+      const grad = ctx.createLinearGradient(0, baseY, 0, startY);
+      grad.addColorStop(0, "rgba(229,5,57,0.45)");
+      grad.addColorStop(1, "rgba(229,5,57,0.02)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(startX + (baseX - startX) * 0.68, startY, baseX, baseY);
+      ctx.lineTo(baseX, startY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#e50539";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(startX + (baseX - startX) * 0.68, startY, baseX, baseY);
+      ctx.stroke();
+
+      const px = baseX + state.flyAway * 290;
+      const py = baseY - state.flyAway * 210;
+      const ang = state.phase === "crashed" ? -0.78 : -0.22 - p * 0.24;
+      drawBiplane(px, py, ang, now * 0.038);
+    }
+
+    function pickCrashAt() {
+      const r = Math.random();
+      if (r < 0.35) return +(1.1 + Math.random() * 1.4).toFixed(2);
+      if (r < 0.85) return +(2.5 + Math.random() * 12.5).toFixed(2);
+      if (r < 0.985) return +(15.0 + Math.random() * 35.0).toFixed(2);
+      return +(50.0 + Math.random() * 50.0).toFixed(2);
+    }
+
+    async function sendSignal(roundId, crashAt, seconds) {
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (SIGNAL_SECRET) headers["x-signal-secret"] = SIGNAL_SECRET;
+        await fetch(CHANNEL_SIGNAL_URL, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ roundId, crashAt, bettingSeconds: seconds, sentAt: new Date().toISOString() })
+        });
+      } catch {}
+    }
+
+    let roundStarting = false;
+
+    function startRound(resumeData = null) {
+      if (roundStarting) return;
+      roundStarting = true;
+
+      clearInterval(state.betTimer);
+      state.betTimer = null;
+      clearTimeout(state.awayTimer);
+      state.awayTimer = null;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+
+      const now = Date.now();
+      const roundId = resumeData?.roundId || now;
+      const bettingStartAt = resumeData?.bettingStartAt || now;
+      const crashAt = resumeData?.crashAt || pickCrashAt();
+
+      state.phase = "betting";
+      state.mult = 1.0;
+      state.progress = 0;
+      state.flyAway = 0;
+      state.crashAt = crashAt;
+      spawnBots();
+      state.userBets.forEach(b => { b.active = false; b.cashed = false; b.cashMult = 0; });
+      renderPlayers();
+      renderBetPanels();
+      renderCanvas(performance.now());
+
+      const splash = document.getElementById("waitSplash");
+      const el = document.getElementById("multiplier");
+      const st = document.getElementById("stageStatus");
+      const bar = document.getElementById("waitBar");
+      const mini = document.getElementById("waitSecMini");
+      document.getElementById("rays").classList.add("paused");
+
+      splash.classList.add("active");
+      st.style.display = "none";
+      el.style.display = "none";
+      el.classList.remove("crashed");
+
+      if (!resumeData) {
+        saveRoundSync({
+          roundId,
+          phase: "betting",
+          bettingStartAt,
+          bettingSeconds: BETTING_SECONDS,
+          crashAt
+        });
+        sendSignal(roundId, state.crashAt, BETTING_SECONDS);
+      }
+
+      let left = Math.ceil(BETTING_SECONDS - (Date.now() - bettingStartAt) / 1000);
+      if (left <= 0) {
+        roundStarting = false;
+        beginFlight({ roundId, crashAt, flightStartAt: bettingStartAt + BETTING_SECONDS * 1000 });
+        return;
+      }
+
+      bar.style.width = `${Math.max(0, (left / BETTING_SECONDS) * 100)}%`;
+      mini.textContent = `PUL TIKISH • ${left}s`;
+      roundStarting = false;
+
+      state.betTimer = setInterval(() => {
+        left = Math.max(0, Math.ceil(BETTING_SECONDS - (Date.now() - bettingStartAt) / 1000));
+        state.playersCount = Math.max(120, state.playersCount + Math.floor(Math.random() * 25) - 7);
+        syncPlayersCounter();
+        bar.style.width = `${Math.max(0, (left / BETTING_SECONDS) * 100)}%`;
+        if (left > 0) {
+          mini.textContent = `PUL TIKISH • ${left}s`;
+        } else {
+          clearInterval(state.betTimer);
+          state.betTimer = null;
+          beginFlight({ roundId, crashAt, flightStartAt: bettingStartAt + BETTING_SECONDS * 1000 });
+        }
+      }, 250);
+    }
+
+    function beginFlight(resumeData = null) {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      clearTimeout(state.awayTimer);
+      state.awayTimer = null;
+
+      const flightStartAt = resumeData?.flightStartAt || Date.now();
+      const crashAt = resumeData?.crashAt || state.crashAt;
+      const roundId = resumeData?.roundId || Date.now();
+
+      state.phase = "flying";
+      state.crashAt = crashAt;
+      state.flyAway = 0;
+
+      const elapsedSec = Math.max(0, (Date.now() - flightStartAt) / 1000);
+      const approxMult = +(1 + elapsedSec * 0.42 + Math.pow(elapsedSec, 1.35) * 0.08).toFixed(2);
+      state.mult = Math.max(1.0, Math.min(crashAt, approxMult));
+      state.progress = Math.min(1, elapsedSec * 0.055);
+
+      saveRoundSync({
+        roundId,
+        phase: "flying",
+        flightStartAt,
+        crashAt
+      });
+
+      document.getElementById("rays").classList.remove("paused");
+      document.getElementById("waitSplash").classList.remove("active");
+
+      const el = document.getElementById("multiplier");
+      const st = document.getElementById("stageStatus");
+      st.style.display = "block";
+      el.style.display = "block";
+      el.classList.remove("crashed");
+      st.textContent = "PARVOZ";
+      el.textContent = `${state.mult.toFixed(2)}x`;
+      renderBetPanels();
+
+      let last = performance.now();
+      let lastUiSync = 0;
+      let crashHandled = false;
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+
+        if (state.phase === "crashed") {
+          state.flyAway += dt * 2.4;
+          renderCanvas(now);
+          if (state.flyAway < 1.8) {
+            state.rafId = requestAnimationFrame(tick);
+          } else {
+            state.rafId = null;
+          }
+          return;
+        }
+
+        state.mult = +(state.mult + dt * (0.28 + state.mult * 0.22)).toFixed(2);
+        state.progress = Math.min(1, state.progress + dt * 0.055);
+        el.textContent = `${state.mult.toFixed(2)}x`;
+
+        state.userBets.forEach((b, i) => {
+          if (b.active && !b.cashed && b.mode === "auto" && state.mult >= b.autoCashout) {
+            cashoutUserBet(i, b.autoCashout);
+            showToast(`Avto chiqarish: ${b.autoCashout.toFixed(2)}x`);
+          }
+        });
+
+        let changed = false;
+        state.bots.forEach(b => {
+          if (!b.cashed && state.mult >= b.target) {
+            b.cashed = true;
+            b.win = b.bet * b.target;
+            state.totalWin += b.win;
+            state.playersCount = Math.max(120, state.playersCount - (Math.random() < 0.45 ? 1 : 0));
+            changed = true;
+          }
+        });
+
+        if (now - lastUiSync > 120) {
+          lastUiSync = now;
+          if (changed) { syncPlayersCounter(); renderPlayers(); }
+          renderBetPanels();
+        }
+        renderCanvas(now);
+
+        if (!crashHandled && state.mult >= state.crashAt) {
+          crashHandled = true;
+          state.phase = "crashed";
+          state.userBets.forEach(b => {
+            if (b.active && !b.cashed) state.myHistory.push({ bet: b.amount, mult: state.crashAt, win: 0 });
+          });
+          el.textContent = `${state.crashAt.toFixed(2)}x`;
+          el.classList.add("crashed");
+          st.textContent = "UCHIB KETDI!";
+          document.getElementById("rays").classList.add("paused");
+          state.history.push(state.crashAt);
+          saveRoundSync({ phase: "crashed", crashedAtTime: Date.now() });
+          renderHistory();
+          renderPlayers();
+          renderBetPanels();
+
+          state.awayTimer = setTimeout(() => {
+            startRound();
+          }, 2500);
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function initGame() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ROUND_STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.history) && saved.history.length) {
+          state.history = saved.history.slice(-24);
+        }
+        if (saved && typeof saved.totalWin === "number") {
+          state.totalWin = saved.totalWin;
+        }
+
+        renderHistory();
+        updateBalance();
+
+        if (saved && saved.phase === "betting" && saved.bettingStartAt) {
+          const rem = (saved.bettingSeconds || BETTING_SECONDS) - (Date.now() - saved.bettingStartAt) / 1000;
+          if (rem > 0) {
+            startRound(saved);
+            return;
+          }
+        }
+
+        if (saved && saved.phase === "flying" && saved.flightStartAt && saved.crashAt) {
+          const elapsedSec = (Date.now() - saved.flightStartAt) / 1000;
+          const approxMult = 1 + elapsedSec * 0.42 + Math.pow(elapsedSec, 1.35) * 0.08;
+          if (approxMult < saved.crashAt) {
+            beginFlight(saved);
+            return;
+          }
+          state.history.push(saved.crashAt);
+          saveRoundSync({ phase: "crashed" });
+          renderHistory();
+        }
+      } catch {}
+
+      startRound();
+    }
+
+    const modal = document.getElementById("depositModal");
+    const modalBox = document.getElementById("modalBox");
+    function badgeHtml(m) {
+      if (m === "UZCARD") return `<div class="badge-uz">UZCARD</div>`;
+      if (m === "HUMO") return `<div class="badge-hu">HUMO</div>`;
+      if (m === "PayMe") return `<div class="badge-pm">Pay<span>me</span></div>`;
+      return `<div class="badge-cl">CLICK</div>`;
+    }
+    function renderModal() {
+      if (state.step === "methods") {
+        modalBox.innerHTML = `
+          <button class="close-x" onclick="closeModal()">✕</button>
+          <h2>Pul kirgizish</h2>
+          <div class="lbl">Hamyon</div>
+          <div class="wallet-box"><strong>UZS</strong><span style="color:#64748b">${fmt(state.balance)} (UZS)</span></div>
+          <div class="lbl">To'lov usullari</div>
+          <div class="methods-grid">
+            ${["UZCARD","HUMO","PayMe","CLICK"].map(m => `<button class="method-tile" onclick="selectMethod('${m}')">${badgeHtml(m)}<span>${m}</span></button>`).join("")}
+          </div>`;
+      } else if (state.step === "amount") {
+        modalBox.innerHTML = `
+          <button class="close-x" onclick="closeModal()">✕</button>
+          <h2>Pul kirgizish</h2>
+          <div class="card-switch">
+            <div style="display:flex;align-items:center;gap:10px">${badgeHtml(state.method)}<strong>${state.method}</strong></div>
+            <button class="switch-btn" onclick="state.step='methods';state.msg='';renderModal()">O'zgartirish</button>
+          </div>
+          <div class="meta-row"><span>Minimal</span><span>UZS ${fmtSpace(MIN_AMOUNT)}</span></div>
+          <div class="amt-box"><strong>UZS</strong><input id="amtField" type="number" value="${state.amount}" min="${MIN_AMOUNT}" step="1000" /></div>
+          <div class="meta-row"><span>Limit</span><span>${fmtSpace(MIN_AMOUNT)} - ${fmtSpace(MAX_AMOUNT)} UZS</span></div>
+          <div class="preset-chips">
+            <button class="chip" onclick="pickAmt(50000)">50 000</button>
+            <button class="chip" onclick="pickAmt(200000)">200 000</button>
+            <button class="chip" onclick="pickAmt(650000)">650 000</button>
+          </div>
+          <button class="btn-big-green" onclick="nextToDeposit()">Keyingi</button>
+          ${state.msg ? `<div class="${state.msgType === "err" ? "err-txt" : "ok-txt"}">${state.msg}</div>` : ""}`;
+      } else {
+        const mm = String(Math.floor(state.secLeft / 60)).padStart(2, "0");
+        const ss = String(state.secLeft % 60).padStart(2, "0");
+        const cardNum = PAYMENT_CARDS[state.method];
+        modalBox.innerHTML = `
+          <button class="close-x" onclick="closeModal()">✕</button>
+          <h2>Deposit</h2>
+          <div class="banner-ok"><span>🛡️</span><div><strong>O'tkazma kafolatlangan</strong> — chekni yuklab, TO'LANDI bosing.</div></div>
+          <div class="info-card"><div style="font-size:11px;color:#64748b">O'tkazish summasi</div><div class="info-val-row"><span>UZS ${fmtSpace(state.amount)},00</span><button class="copy-ico" onclick="copyText('${state.amount}')">⧉</button></div></div>
+          <div class="info-card"><div style="font-size:11px;color:#64748b">${state.method} karta raqami</div><div class="info-val-row"><span>${cardNum}</span><button class="copy-ico" onclick="copyText('${cardNum}')">⧉</button></div></div>
+          <div class="receipt-box">
+            <label class="receipt-top" for="receiptInput">
+              <div><div style="font-size:12.5px;font-weight:700">To'lov chekini yuklang</div><div style="font-size:11px;color:#64748b">${state.receiptName || "JPG, PNG yoki PDF (maks. 5 MB)"}</div></div>
+              <span style="font-size:20px">⬇</span>
+            </label>
+            <input id="receiptInput" type="file" accept="image/*,.pdf" style="display:none" onchange="onReceiptChange(event)" />
+            ${state.receiptPreviewUrl ? `<img class="receipt-preview" src="${state.receiptPreviewUrl}" />` : ""}
+          </div>
+          <div class="wait-row"><div><div style="font-size:11px;color:#64748b">Kutish vaqti</div><div style="font-size:16px;font-weight:800">${mm} : ${ss}</div></div><div class="spinner"></div></div>
+          <button class="btn-big-green" onclick="confirmPaid()">TO'LANDI</button>
+          ${state.msg ? `<div class="${state.msgType === "err" ? "err-txt" : "ok-txt"}">${state.msg}</div>` : ""}`;
+      }
+    }
+
+    window.selectMethod = (m) => { state.method = m; state.step = "amount"; state.msg = ""; renderModal(); };
+    window.pickAmt = (v) => { state.amount = v; state.msg = ""; renderModal(); };
+    window.nextToDeposit = () => {
+      const val = Number(document.getElementById("amtField")?.value || 0);
+      if (val < MIN_AMOUNT) { state.msgType = "err"; state.msg = "Eng kam summa 50 000 UZS!"; renderModal(); return; }
+      if (val > MAX_AMOUNT) { state.msgType = "err"; state.msg = "Eng ko'p summa 6 500 000 UZS!"; renderModal(); return; }
+      state.amount = val; state.step = "deposit"; state.secLeft = 14 * 60 + 58; state.receiptFile = null; state.receiptName = ""; state.receiptPreviewUrl = ""; state.msg = "";
+      renderModal();
+      clearInterval(state.secTimer);
+      state.secTimer = setInterval(() => { if (state.secLeft > 0) state.secLeft--; if (state.step === "deposit" && modal.classList.contains("open")) renderModal(); }, 1000);
+    };
+    window.onReceiptChange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > MAX_RECEIPT_MB * 1024 * 1024) { state.msgType = "err"; state.msg = `Chek ${MAX_RECEIPT_MB} MB dan oshmasligi kerak!`; renderModal(); return; }
+      state.receiptFile = file; state.receiptName = file.name; state.msg = "";
+      if (file.type.startsWith("image/")) {
+        const r = new FileReader(); r.onload = () => { state.receiptPreviewUrl = String(r.result || ""); renderModal(); }; r.readAsDataURL(file);
+      } else { state.receiptPreviewUrl = ""; renderModal(); }
+    };
+    window.copyText = (t) => { navigator.clipboard?.writeText(t); state.msgType = "ok"; state.msg = "Nusxalandi: " + t; renderModal(); };
+    window.confirmPaid = async () => {
+      if (!state.receiptFile) { state.msgType = "err"; state.msg = "Avval to'lov chekini yuklang!"; renderModal(); return; }
+      const reqs = JSON.parse(localStorage.getItem("pending_deposits") || "[]");
+      reqs.push({ method: state.method, card: PAYMENT_CARDS[state.method], amount: state.amount, receiptName: state.receiptName, status: "pending_1h_review", createdAt: new Date().toISOString() });
+      localStorage.setItem("pending_deposits", JSON.stringify(reqs));
+      if (DEPOSIT_UPLOAD_URL) {
+        try {
+          const fd = new FormData(); fd.append("method", state.method); fd.append("amount", String(state.amount)); fd.append("receipt", state.receiptFile);
+          await fetch(DEPOSIT_UPLOAD_URL, { method: "POST", body: fd });
+        } catch {}
+      }
+      state.msgType = "ok"; state.msg = `Chek (${state.receiptName}) qabul qilindi. 1 soatda ko'rib chiqiladi.`; renderModal();
+    };
+    window.closeModal = () => { clearInterval(state.secTimer); modal.classList.remove("open"); };
+    document.getElementById("openDepositBtn").onclick = () => { state.step = "methods"; state.msg = ""; renderModal(); modal.classList.add("open"); };
+
+    initGame();
+  </script>
+</body>
+</html>
